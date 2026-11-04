@@ -1,0 +1,8 @@
+Django
+djangorestframework
+djangorestframework-simplejwt
+django-filter
+django-cors-header
+psycopg2-binary
+celery[redis]
+drf-yasg
