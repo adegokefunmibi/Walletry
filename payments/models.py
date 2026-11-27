@@ -47,7 +47,7 @@ class Payment(models.Model):
 
 
 class PaymentLink(models.Model):
-     id = models.URLField(primary_key=True, default=uuid.uuid4, editable=False)
+     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
      merchant = models.ForeignKey("accounts.MerchantProfile", on_delete=models.PROTECT, related_name="payments_links")
      title = models.CharField(max_length=255)
      description = models.TextField(blank=True)
@@ -63,13 +63,13 @@ class PaymentLink(models.Model):
           ordering = ["-created_at"]
           indexes = [models.Index(fields=["merchant","is_active"])]
 
-          def __str__(self):
-               return self.title
+     def __str__(self):
+         return self.title
 
           
 class CheckoutSession(models.Model):
      id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-     Payment_link = models.ForeignKey(PaymentLink, on_delete=models.PROTECT, related_name="checkout_sessions")
+     payment_link = models.ForeignKey(PaymentLink, on_delete=models.PROTECT, related_name="checkout_sessions")
      token = models.CharField(max_length=64, unique=True, default=generate_token, editable=False)
      payment_email = models.EmailField()
      amount = models.DecimalField(max_digits=12, decimal_places=2)
@@ -82,20 +82,19 @@ class CheckoutSession(models.Model):
 
      class Meta:
             ordering = ["-created_at"]
-            indexes = [models.Index(fields=["Payment_link","status"]), models.Index(fields=["expires_at"])]
+            indexes = [models.Index(fields=["payment_link","status"]), models.Index(fields=["expires_at"])]
 
-            def __str__(self):
-                 return f"Checkout Session {self.id} - {self.status}"
+     def __str__(self):
+         return f"Checkout Session {self.id} - {self.status}"
 
 
 class Collection(models.Model):
      id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
      checkout_session = models.ForeignKey(CheckoutSession, on_delete=models.PROTECT, related_name="collections")
      expected_amount = models.DecimalField(max_digits=12, decimal_places=2)
-     obserserved_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+     observed_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
      currency = models.CharField(max_length=3, default="NGN")
      status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
-     provider_reference = models.CharField(max_length=255, unique=True, blank=True, null=True)
      provider_reference = models.CharField(max_length=255, unique=True, blank=True, null=True)
      paid_at = models.DateTimeField(blank=True, null=True)
      created_at = models.DateTimeField(auto_now_add=True)
@@ -106,6 +105,6 @@ class Collection(models.Model):
             constraints = [models.UniqueConstraint(fields=["checkout_session", "status"], name="unique_Successful_collection_per_session")]
             indexes = [models.Index(fields=["status", "created_at"])]
 
-            def __str__(self):
-                 return f"Collection {self.id} - {self.status}"
+     def __str__(self):
+          return f"Collection {self.id} - {self.status}"
      

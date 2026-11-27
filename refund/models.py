@@ -15,7 +15,7 @@ class RefundType(models.TextChoices):
 
 
 
-class Refunds(models.Model):
+class Refund(models.Model):
     id = models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
     payment = models.ForeignKey("payments.Payment", on_delete=models.PROTECT,related_name="refunds")
     requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="refunds")
@@ -51,5 +51,6 @@ class Refunds(models.Model):
             ),
         ]
 
-def __str__(self):
-    return f"{self.reference} - {self.status}"
+    def __str__(self):
+        return f"{self.reference} - {self.status}"
+

@@ -4,7 +4,7 @@ from rest_framework.permissions import BasePermission
 
 class IsAccountOwner(BasePermission):
 
-    def has_object_permission(self, request, view, obj):
+    def has_object_permission(self, request, obj):
         owner_id = getattr(obj, "user_id", None)
 
         if owner_id is None:

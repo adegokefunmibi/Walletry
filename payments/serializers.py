@@ -51,31 +51,30 @@ class PaymentLinkSerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentLink
         fields = [
-            'id',
-            'merchant',
-            'title',
-            'description',
-            'amount',
-            'currency',
-            'slug',
-            'is_active',
-            'expires_at',
-            'created_at',
-            'updated_at'
-        ]
-        read_only_fields = fields= [
             "id",
+            "title",
+            "description",
+            "amount",
+            "currency",
             "slug",
+            "is_active",
+            "expires_at",
             "created_at",
-            "updated_at"
-        ]    
-
+            "updated_at",
+        ]
+        read_only_fields = ["id", "slug", "created_at", "updated_at"]
+        
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Amount must be greater than zero.")
+        return value
+    
 class CheckoutSessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = CheckoutSession
         fields = [
             'id',
-            'Payment_link',
+            'payment_link',
             'token',
             'payment_email',
             'amount',
@@ -88,6 +87,7 @@ class CheckoutSessionSerializer(serializers.ModelSerializer):
             "id",
             "token",
             "amount",
+            "payment_link"
             "currency",
             "status",
             "expires_at",
@@ -101,7 +101,7 @@ class CollectionSerializer(serializers.ModelSerializer):
             'id',
             'checkout_session',
             'expected_amount',
-            'obserserved_amount',
+            'observed_amount',
             'currency',
             'status',
             'created_at',   

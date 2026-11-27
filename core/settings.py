@@ -12,8 +12,16 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from dotenv import load_dotenv
+from datetime import timedelta
 
-import rest_framework_simplejwt
+load_dotenv()
+
+
+PAYSTACK_SECRET_KEY = os.environ["PAYSTACK_SECRET_KEY"]
+PAYSTACK_SECRET_KEY = os.getenv("PASTACK_BASE_URL", "https://api.paystack.co")
+FLUTTERWAVE_SECRET_KEY = os.environ["FLUTTERWAVE_SECRET_KEY"]
+FLUTTERWAVE_WEBHOOK_SECRET_HASH = os.getenv("FLUTTERWAVE_WEBHOOK_SECRET_HASH")
 AUTH_USER_MODEL = 'accounts.User'
 
 
@@ -51,19 +59,26 @@ INSTALLED_APPS = [
     'accounts',
     'payments',
     'ledger',
-    'refunds',
+    'refund',
+    'provider',
 
 ]
 
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.IsAuthenticated",
+    ),
 }
 
-SPECTACULAR_SETTINGS = {
-    "TITLE": "My Project API",
-    "DESCRIPTION": "API documentation",
-    "VERSION": "1.0.0",
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
 
